@@ -77,6 +77,21 @@
           "symbol": "Wizard | 🧙‍♂️💸",
           "contract": "0x39916e508e389FBB4dDC3d1a38a5801f4eE253c7",
           "asset_id": "4e06e576de21497f13da17908b8dd80ff94df717632d2ff7c703144c5d549385"
+        },
+        {
+          "symbol": "Wizard | milliSPCXc",
+          "contract": "0x139d3398e7563FDd22172926f4391ebC84C9f402",
+          "asset_id": "f0008714bc073131f655f4f6c0fe878f460d4992cb3ec43edaa010926e7952ea"
+        },
+        {
+          "symbol": "Wizard | milliNVDAc",
+          "contract": "0x362c5E8142a6DF57b2eb3b321F0dE2279eDD5e22",
+          "asset_id": "e1903ca8eee44fad3a23da8140c826512552928565598941ee5be08fdcfca842"
+        },
+        {
+          "symbol": "Wizard | milliANTc",
+          "contract": "0xE2362A72B5A9CE08f6097F6ec276324338D18c70",
+          "asset_id": "fbd6e8a90496812371733c04c637268dc14653ac1375d9e9736989da7619bef3"
         }
       ]
     },
