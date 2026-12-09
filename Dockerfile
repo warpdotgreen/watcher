@@ -5,7 +5,9 @@
 # The watcher imports the CLI's spend policy from a sibling `cli` folder
 # (watchers/cli_policy.py resolves ../cli) and needs the CLI's compiled
 # artifacts, so it builds on the CLI image (/app, `npx hardhat compile` done).
-ARG CLI_IMAGE=ghcr.io/warpdotgreen/cli:master
+# Pinned to the multi-arch (amd64 + arm64) CLI image built by warpdotgreen/cli#29,
+# so this image does not depend on (or change with) cli:master, which validators use.
+ARG CLI_IMAGE=ghcr.io/warpdotgreen/cli@sha256:12663bf4b6d10c1321100842e3b4049c1779341ecbbcf326626f24eb04684c1e
 FROM ${CLI_IMAGE}
 
 RUN pip install --no-cache-dir \
