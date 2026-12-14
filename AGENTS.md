@@ -34,7 +34,7 @@ pip install --extra-index-url https://pypi.chia.net/simple/ \
 # with uv, add: --index-strategy unsafe-best-match  (chiavdf wheels are on PyPI, not pypi.chia.net)
 # 'setuptools<81' is needed because clvm imports pkg_resources.
 
-# Test (26 tests, ~0.3s, no network). Must be this exact form, from the repo root:
+# Test (28 tests, ~0.3s, no network). Must be this exact form, from the repo root:
 python -m unittest tests.test_message_policy
 ```
 
@@ -220,4 +220,4 @@ Things those consumers rely on:
 - Do not bump the `CLI_IMAGE` digest or dependency pins as a drive-by.
 - Do not change `min_height`, portal addresses, `portal_launcher_id`, `bridging_puzzle_hash`, or
   `portal_impl_codehash` unless that is the task; they decide what gets indexed.
-- Do not add logging that prints RPC URLs.
+- Do not add logging that prints RPC URLs. RPC exceptions embed the request URL; log them through `redact_urls` (`watchers/chia_watcher.py`).
