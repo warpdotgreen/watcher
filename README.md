@@ -3,26 +3,35 @@
 
 ## Install & Run
 
-Create virtual environment:
+The watcher imports the spend policy from the [warpdotgreen/cli](https://github.com/warpdotgreen/cli) repo, so it needs a checkout of that repo next to this one, at `../cli`:
 ```bash
-python3 -m venv venv
+git clone https://github.com/warpdotgreen/cli.git ../cli
+```
+
+Create a virtual environment (Python 3.11, the version the Docker image uses):
+```bash
+python3.11 -m venv venv
 . ./venv/bin/activate
 ```
 
 Install dependencies:
 ```bash
-pip install --extra-index-url https://pypi.chia.net/simple/ chia-blockchain==2.2.0
-pip install python-dotenv==1.0.1
-pip install sqlalchemy==2.0.29
-pip install web3==6.17.2
-pip install fastapi==0.110.2
-pip install hypercorn==0.16.0
-pip install nostr-sdk==0.32.1
+pip install --extra-index-url https://pypi.chia.net/simple/ \
+  chia-dev-tools==1.2.5 'setuptools<81' \
+  python-dotenv==1.0.1 sqlalchemy==2.0.29 web3==6.17.2 \
+  fastapi==0.110.2 hypercorn==0.16.0 nostr-sdk==0.32.1
+```
+`setuptools<81` is needed because `clvm` imports `pkg_resources`. With `uv pip install`, also pass `--index-strategy unsafe-best-match` (some `chiavdf` wheels are on PyPI, not `pypi.chia.net`).
+
+Run the tests (from the repo root, no network needed):
+```bash
+python -m unittest
 ```
 
-Create config:
+Create config (fill in the RPC URLs in `.env`):
 ```bash
 cp config.mainnet.json config.json
+cp .env.example .env
 ```
 
 Run watcher:

@@ -22,7 +22,7 @@ There is no `requirements.txt`, `pyproject.toml`, lint config, formatter config,
 invent a lint step. Python 3.11 is what the Docker base image uses.
 
 **The watcher cannot be imported without a sibling checkout of `warpdotgreen/cli` at `../cli`**
-(`watchers/cli_policy.py` resolves `parents[2] / "cli"`). The README does not mention this.
+(`watchers/cli_policy.py` resolves `parents[2] / "cli"`).
 
 ```bash
 # Install (verified on macOS arm64 with Python 3.11; run from the repo root)
@@ -34,12 +34,12 @@ pip install --extra-index-url https://pypi.chia.net/simple/ \
 # with uv, add: --index-strategy unsafe-best-match  (chiavdf wheels are on PyPI, not pypi.chia.net)
 # 'setuptools<81' is needed because clvm imports pkg_resources.
 
-# Test (28 tests, ~0.3s, no network). Must be this exact form, from the repo root:
+# Test (28 tests, ~0.3s, no network), from the repo root:
 python -m unittest tests.test_message_policy
 ```
 
-- Bare `python -m unittest` exits 0 having run **0 tests** (`tests/` has no `__init__.py`), and
-  `unittest discover -s tests` errors. Use the module form above.
+- `tests/` is a package, so bare `python -m unittest` and `python -m unittest discover -s tests -t .` also
+  find the tests. Check the "Ran N tests" line: 0 tests is not a pass.
 - "Warning: Failed to load config.json" during tests comes from the CLI's own config loader and is expected.
 - Tests are not run in CI. Run them yourself.
 
