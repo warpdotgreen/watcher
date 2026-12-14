@@ -15,20 +15,23 @@ app = FastAPI()
 @app.get("/stats")
 async def read_stats():
     db: Session = setup_database()
-    # total_messages = db.query(Message).count()
-    messages_to_chia = db.query(Message).filter(Message.destination_chain == b'xch').count()
-    messages_from_chia = db.query(Message).filter(Message.source_chain == b'xch').count()
-    resp = {
-        "total_messages": messages_from_chia + messages_to_chia,
-        "messages_to_chia": messages_to_chia,
-        "messages_from_chia": messages_from_chia,
-    }
+    try:
+        # total_messages = db.query(Message).count()
+        messages_to_chia = db.query(Message).filter(Message.destination_chain == b'xch').count()
+        messages_from_chia = db.query(Message).filter(Message.source_chain == b'xch').count()
+        resp = {
+            "total_messages": messages_from_chia + messages_to_chia,
+            "messages_to_chia": messages_to_chia,
+            "messages_from_chia": messages_from_chia,
+        }
 
-    kvs = db.query(KeyValueEntry).all()
-    for kv in kvs:
-        resp[kv.key] = kv.value_int
+        kvs = db.query(KeyValueEntry).all()
+        for kv in kvs:
+            resp[kv.key] = kv.value_int
 
-    return resp
+        return resp
+    finally:
+        db.close()
 
 
 @app.get("/messages")
@@ -95,11 +98,14 @@ async def read_messages(
 @app.get("/latest-messages")
 async def read_latest_messages(limit: int = Query(10, le=100)):
     db: Session = setup_database()
-    query = db.query(Message).order_by(
-        func.coalesce(Message.destination_timestamp, Message.source_timestamp).desc()
-    )
-    messages = query.limit(limit).all()
-    return [process_message(msg) for msg in messages]
+    try:
+        query = db.query(Message).order_by(
+            func.coalesce(Message.destination_timestamp, Message.source_timestamp).desc()
+        )
+        messages = query.limit(limit).all()
+        return [process_message(msg) for msg in messages]
+    finally:
+        db.close()
 
 
 def process_message(message: Message):
