@@ -193,6 +193,9 @@ Things those consumers rely on:
 - Env: `XCH_RPC_URL`, `ETH_RPC_URL`, `BSE_RPC_URL` (required; Chia one is an HTTP full-node-style RPC such as
   Coinset), optional `ETH_WS_RPC_URL` / `BSE_WS_RPC_URL` (otherwise derived from the HTTP URL in
   `getWebsocketUrl`), and `BIND_ADDRESS` for the API (default `0.0.0.0:8000`).
+- RPC providers: Coinset for `xch`, Alchemy **pay-as-you-go** for `eth`/`bse` (the Free tier caps `eth_getLogs`
+  at 10 blocks). An EVM provider needs HTTP plus WebSocket `eth_subscribe`, `eth_getLogs` over `max_block_range`
+  blocks, and historical state reads. See README.
 - Most commits are token listings: one entry appended to the `tokens` array of the `["bse", "xch"]`
   `catbridge` parser in `config.mainnet.json`, PR titled `Add [SYMBOL]`
   (process in `docs/users/creating-a-new-wrapped-cat.md`). Token `contract` matching is case-insensitive.
