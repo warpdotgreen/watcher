@@ -56,15 +56,5 @@ An EVM provider must support:
   provider limit still works, because the watcher keeps halving the range, but it multiplies the number of calls.
 - Historical state reads (`eth_getStorageAt` / `eth_getCode` at a past block), used by the CLI spend policy.
 
-Why Alchemy pay-as-you-go: the Alchemy Free tier caps `eth_getLogs` at a 10-block range, which turns each
-30 s retry pass into ~15 calls and uses up the free allowance within days. On PAYG, expected usage with the
-current timings is roughly 19M compute units a month for both chains, about $0–10/month (estimate; almost all
-of it is fixed polling, not message traffic).
-
-Not suitable:
-
-- **Coinbase Developer Platform (CDP) Node** for Base: HTTPS works, but it has no WebSocket endpoint and
-  `eth_subscribe` is denied.
-- **Public Base RPC** (`mainnet.base.org`): no WebSocket, and `eth_getLogs` is rate-limited.
-
-Infura also works, but its free tier (3M credits/day) is below the watcher's fixed polling for eth + bse.
+Use Alchemy's pay-as-you-go plan: the Free tier caps `eth_getLogs` at 10 blocks, so the watcher would split every
+query into many calls and run out of the free allowance within days.
