@@ -1,6 +1,7 @@
 from db import Message, setup_database, split_message_contents, KeyValueEntry
 from hypercorn.config import Config as HyperConfig
 from fastapi import FastAPI, Query
+from fastapi.middleware.cors import CORSMiddleware
 from hypercorn.asyncio import serve
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -11,6 +12,15 @@ import json
 import os
 
 app = FastAPI()
+# warp-ui calls this API from the browser on another origin (warp.green). The previous
+# deployment added these headers in its reverse proxy; send them from the app instead.
+# Read-only API: any origin may GET.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "OPTIONS"],
+    allow_headers=["*"],
+)
 
 @app.get("/stats")
 async def read_stats():
