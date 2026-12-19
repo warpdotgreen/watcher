@@ -1,3 +1,4 @@
+import re
 import sys
 import json
 import asyncio
@@ -29,6 +30,15 @@ from db import (
     find_policy_reject,
     record_policy_reject,
 )
+
+_URL_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s'\"<>]+")
+
+
+def redact_urls(value) -> str:
+    """Return str(value) with every URL replaced, so RPC errors (which embed the
+    request URL, including any API key in it) are safe to log."""
+    return _URL_PATTERN.sub("<redacted-url>", str(value))
+
 
 class HTTPFullNodeRpcClient(FullNodeRpcClient):
     def __init__(self, base_url: str):
@@ -453,8 +463,8 @@ class ChiaWatcher:
                     await asyncio.sleep(30)
 
             except Exception as e:
-                self.log(f"Error in sentMessageWatcher: {e}")
-                print(e)
+                self.log(f"Error in sentMessageWatcher: {redact_urls(e)}")
+                print(redact_urls(e))
                 sys.exit(1)
 
     async def syncPortal(
@@ -619,8 +629,8 @@ class ChiaWatcher:
             try:
                 last_synced_portal = await self.syncPortal(db, node, last_synced_portal)
             except Exception as e:
-                self.log(f"Error in receivedMessageWatcher: {e}")
-                print(e)
+                self.log(f"Error in receivedMessageWatcher: {redact_urls(e)}")
+                print(redact_urls(e))
                 sys.exit(1)
 
 

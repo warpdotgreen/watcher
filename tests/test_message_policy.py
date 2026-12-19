@@ -16,7 +16,7 @@ from db import ChiaPortalState, KeyValueEntry, Message, MessageStatus, PolicyRej
 from watchers.cli_policy import BridgeRoutes, PolicyResult
 from commands.policy_runtime import is_rpc_rate_limited
 from commands.spend_policy import EvmRoute
-from watchers.chia_watcher import ChiaWatcher
+from watchers.chia_watcher import ChiaWatcher, redact_urls
 from watchers.evm_watcher import EVMWatcher
 
 
@@ -1358,6 +1358,27 @@ class RejectMarkerTests(unittest.TestCase):
         finally:
             db.close()
             os.remove(path)
+
+
+class RedactUrlsTests(unittest.TestCase):
+    def test_redacts_rpc_url_from_aiohttp_error(self):
+        import aiohttp
+        from multidict import CIMultiDict, CIMultiDictProxy
+        from yarl import URL
+
+        url = URL("https://user:pw@rpc.example.com/v1/SECRETKEY/get_blockchain_state?api_key=abc")
+        request_info = aiohttp.RequestInfo(url, "POST", CIMultiDictProxy(CIMultiDict()), url)
+        error = aiohttp.ClientResponseError(request_info, (), status=429, message="Too Many Requests")
+        self.assertIn("SECRETKEY", str(error))
+
+        redacted = redact_urls(error)
+        for secret in ("SECRETKEY", "api_key", "abc", "user:pw", "rpc.example.com"):
+            self.assertNotIn(secret, redacted)
+        self.assertIn("429", redacted)
+        self.assertIn("Too Many Requests", redacted)
+
+    def test_leaves_text_without_urls_unchanged(self):
+        self.assertEqual(redact_urls(ValueError("no peak")), "no peak")
 
 
 if __name__ == "__main__":

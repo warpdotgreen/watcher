@@ -31,7 +31,7 @@ Needs a sibling `../cli` checkout and the venv described in `AGENTS.md`.
 python -m unittest tests.test_message_policy
 ```
 
-Bare `python -m unittest` runs 0 tests and exits 0; that is not a pass. If the environment is missing, report
+Check the "Ran N tests" line; 0 tests is not a pass. If the environment is missing, report
 "tests not run" with the reason. CI does not run tests, so a green PR check says nothing about them.
 
 For config-only diffs, also run:
